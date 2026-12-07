@@ -8,11 +8,11 @@
  * (automatically invoked via npm's `prebuild` lifecycle hook)
  */
 
-const { Readable, Writable } = require('node:stream');
+const { Readable, Transform, Writable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { mkdir, writeFile } = require('node:fs/promises');
-const { parser } = require('stream-json');
-const { streamArray } = require('stream-json/streamers/StreamArray');
+const { createGunzip } = require('node:zlib');
+const { StringDecoder } = require('node:string_decoder');
 
 const { isExcludedCard, SCRYFALL_HEADERS } = require('./shared');
 
@@ -109,16 +109,56 @@ function categorize(card, buckets) {
 
 // ---- Main ----
 
+// Scryfall bulk files are now served only as gzipped JSONL
+// (one JSON object per line, no enclosing array). This transform
+// decodes the decompressed stream and emits one parsed card per line.
+function parseJsonLines() {
+  const decoder = new StringDecoder('utf8');
+  let buffer = '';
+
+  function emitLine(stream, line) {
+    const trimmed = line.trim();
+    if (trimmed) stream.push(JSON.parse(trimmed));
+  }
+
+  return new Transform({
+    objectMode: true,
+    transform(chunk, _encoding, cb) {
+      try {
+        buffer += decoder.write(chunk);
+        let idx;
+        while ((idx = buffer.indexOf('\n')) !== -1) {
+          emitLine(this, buffer.slice(0, idx));
+          buffer = buffer.slice(idx + 1);
+        }
+        cb();
+      } catch (err) {
+        cb(err);
+      }
+    },
+    flush(cb) {
+      try {
+        buffer += decoder.end();
+        emitLine(this, buffer);
+        cb();
+      } catch (err) {
+        cb(err);
+      }
+    },
+  });
+}
+
 async function main() {
   console.log('[fetch-cards] Fetching bulk data metadata...');
   const metaRes = await fetch('https://api.scryfall.com/bulk-data/default-cards', {
     headers: SCRYFALL_HEADERS,
   });
   if (!metaRes.ok) throw new Error(`Metadata fetch failed: ${metaRes.status}`);
-  const { download_uri } = await metaRes.json();
+  const { jsonl_download_uri } = await metaRes.json();
+  if (!jsonl_download_uri) throw new Error('Metadata response has no jsonl_download_uri');
 
   console.log('[fetch-cards] Streaming bulk data...');
-  const dataRes = await fetch(download_uri, {
+  const dataRes = await fetch(jsonl_download_uri, {
     headers: SCRYFALL_HEADERS,
   });
   if (!dataRes.ok) throw new Error(`Bulk data fetch failed: ${dataRes.status}`);
@@ -129,11 +169,11 @@ async function main() {
 
   await pipeline(
     nodeStream,
-    parser(),
-    streamArray(),
+    createGunzip(),
+    parseJsonLines(),
     new Writable({
       objectMode: true,
-      write({ value: card }, _, cb) {
+      write(card, _, cb) {
         categorize(card, buckets);
         count++;
         if (count % 10000 === 0) process.stdout.write(`\r[fetch-cards] ${count} cards processed...`);
