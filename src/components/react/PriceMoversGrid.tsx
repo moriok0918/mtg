@@ -71,13 +71,14 @@ export default function PriceMoversGrid({ data, period }: PriceMoversGridProps) 
             <div className="set-card-grid">
               {cards.map((card, i) => (
                 <CardItem
-                  key={`${card.name}-${card.setId}-${i}`}
+                  key={`${card.name}-${card.setId}-${card.printing}-${i}`}
                   card={toSerializedCard(card)}
                   currency={currency}
                   shop={shop}
                   exchangeRates={exchangeRates}
                   priceChange={getPriceChange(card, period)}
                   showSetName
+                  isFoil={card.printing === 'Foil'}
                 />
               ))}
             </div>

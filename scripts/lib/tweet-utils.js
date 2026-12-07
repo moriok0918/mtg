@@ -73,8 +73,9 @@ async function generateTweetText(card, period) {
     ? `+$${(card.price - card.price / (1 + pct / 100)).toFixed(2)}`
     : 'N/A';
 
+  const foilSuffix = card.printing === 'Foil' ? '（Foil）' : '';
   const cardInfo = [
-    `カード名: ${card.name}`,
+    `カード名: ${card.name}${foilSuffix}`,
     `レアリティ: ${card.rarity}`,
     `セット: ${card.setName}`,
     `発売年: ${card.releaseYear}`,

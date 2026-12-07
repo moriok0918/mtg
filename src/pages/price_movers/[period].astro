@@ -5,7 +5,7 @@ import { t } from '@/lib/i18n';
 import TabBar from '@/components/react/TabBar';
 import PriceMoversGrid from '@/components/react/PriceMoversGrid';
 import BreadcrumbJsonLd from '@/components/astro/BreadcrumbJsonLd.astro';
-import { PriceMoverData, PERIOD_KEYS, isPriceMoverPeriod } from '@/lib/price-movers';
+import { PriceMoverData, PERIOD_KEYS, isPriceMoverPeriod, normalizePriceMoverData } from '@/lib/price-movers';
 
 const modules = import.meta.glob('../../generated/price-movers.json', { eager: true });
 const priceMoversData = (modules['../../generated/price-movers.json'] as { default?: PriceMoverData } | undefined)?.default ?? {
@@ -13,7 +13,7 @@ const priceMoversData = (modules['../../generated/price-movers.json'] as { defau
 } as PriceMoverData;
 
 function fetchPriceMovers(): PriceMoverData {
-  return priceMoversData;
+  return normalizePriceMoverData(priceMoversData as unknown as Record<string, unknown[]>);
 }
 
 export const prerender = true;

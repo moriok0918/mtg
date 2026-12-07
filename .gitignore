@@ -46,3 +46,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# price-movers dev fixtures (never commit, see §6.1)
+/tmp/
+tmp/fixtures/

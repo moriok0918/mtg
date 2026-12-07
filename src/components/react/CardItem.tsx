@@ -13,6 +13,8 @@ interface CardItemProps {
   priceChange?: number | null;
   /** セット名を表示するか */
   showSetName?: boolean;
+  /** Foil バッジを表示するか（値上がりタブの Foil エントリ用） */
+  isFoil?: boolean;
 }
 
 export default function CardItem({
@@ -22,6 +24,7 @@ export default function CardItem({
   exchangeRates,
   priceChange,
   showSetName = false,
+  isFoil = false,
 }: CardItemProps) {
 
   const priceText = formatPrice(card, currency, exchangeRates);
@@ -51,7 +54,7 @@ export default function CardItem({
         )}
       </div>
       <div className="card-info">
-        <h3 className="card-name">{card.name}</h3>
+        <h3 className="card-name">{card.name}{isFoil && <span className="foil-badge">Foil</span>}</h3>
         {showSetName && <p className="card-set-name">{card.setName}</p>}
         <p className={priceText ? 'card-price' : 'card-price unavailable'}>
           {priceText ?? t('cards.noPrice')}
