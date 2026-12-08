@@ -14,6 +14,7 @@ interface SetSectionProps {
   currency: Currency;
   shop: Shop;
   exchangeRates: ExchangeRates;
+  isFoil?: boolean;
 }
 
 export default function SetSection({
@@ -24,6 +25,7 @@ export default function SetSection({
   currency,
   shop,
   exchangeRates,
+  isFoil = false,
 }: SetSectionProps) {
   const year = releasedAt ? t('common.year', { year: releasedAt.substring(0, 4) }) : '';
   const label = setName + (year ? ` (${year})` : '');
@@ -45,6 +47,7 @@ export default function SetSection({
             currency={currency}
             shop={shop}
             exchangeRates={exchangeRates}
+            isFoil={isFoil}
           />
         ))}
       </div>

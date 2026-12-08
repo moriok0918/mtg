@@ -104,6 +104,7 @@ export default function CardGrid({ cards, format }: CardGridProps) {
             currency={currency}
             shop={shop}
             exchangeRates={exchangeRates}
+            isFoil={format === 'foil'}
           />
         ))}
       </div>
