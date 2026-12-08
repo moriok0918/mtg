@@ -10,6 +10,8 @@
 
 # testing
 /coverage
+/playwright-report
+/test-results
 
 # next.js
 /.next/
@@ -50,3 +52,4 @@ next-env.d.ts
 # price-movers dev fixtures (never commit, see §6.1)
 /tmp/
 tmp/fixtures/
+tmp/manual-post/
