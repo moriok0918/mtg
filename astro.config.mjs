@@ -6,6 +6,9 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
+  // Canonical URLs on this site never use a trailing slash (see wrangler.toml
+  // [assets] html_handling, which redirects slashed URLs to the slash-less form).
+  trailingSlash: 'never',
   adapter: cloudflare({
     imageService: 'passthrough',
   }),

@@ -11,9 +11,14 @@ interface Props {
 }
 
 const { title, description, ogImage, canonical } = Astro.props;
-const currentUrl = new URL(Astro.url.pathname, Astro.url).toString();
 const ogImageUrl = ogImage ? new URL(ogImage, Astro.url).toString() : `${SITE_URL}/og/default.png`;
-const canonicalUrl = canonical ? new URL(canonical, Astro.url).toString() : currentUrl;
+// Canonical URLs never carry a trailing slash (except the root "/").
+// Normalize here as a safety net so a slashed URL can never self-canonicalize.
+const canonicalUrlObj = new URL(canonical ?? Astro.url.pathname, Astro.url);
+if (canonicalUrlObj.pathname.length > 1) {
+  canonicalUrlObj.pathname = canonicalUrlObj.pathname.replace(/\/+$/, '');
+}
+const canonicalUrl = canonicalUrlObj.toString();
 ---
 
 <!doctype html>
